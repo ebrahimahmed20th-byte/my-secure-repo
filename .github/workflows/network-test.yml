@@ -1,0 +1,14 @@
+name: Network Stress Test
+
+on: [workflow_dispatch]
+
+jobs:
+  network_test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install iPerf3
+        run: sudo apt-get update && sudo apt-get install -y iperf3
+
+      - name: Test Network Latency
+        run: |
+          curl -o /dev/null -s -w "Connect Time: %%{time_connect}s\nTTFB: %%{time_starttransfer}s\nTotal Time: %%{time_total}s\n" https://google.com
