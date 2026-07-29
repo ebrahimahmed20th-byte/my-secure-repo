@@ -1,0 +1,26 @@
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  stages: [
+    { duration: '30s', target: 50 },  // التدرج إلى 50 مستخدم وهمي خلال 30 ثانية
+    { duration: '1m',  target: 100 }, // الرفع إلى 100 مستخدم والاستمرار لـ دقيقة (Overload)
+    { duration: '30s', target: 0 },   // الانخفاض التدريجي للصفر
+  ],
+  thresholds: {
+    http_req_duration: ['p(95)<500'], // شرط النجاح: 95% من الطلبات ترد في أقل من 500ms
+    http_req_failed: ['rate<0.01'],   // نسبة الأخطاء يجب أن تكون أقل من 1%
+  },
+};
+
+export default function () {
+  // غير هذا الرابط برابط الـ API الخاص بك
+  const res = http.get('https://your-api-domain.com/api/v1/health'); 
+  
+  check(res, {
+    'status is 200': (r) => r.status === 200,
+  });
+
+  sleep(1);
+}
+
